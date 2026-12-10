@@ -1,0 +1,69 @@
+{
+  "confidence_intervals": {
+    "workflow_run_time_confidence_intervals": {
+      "n": 24,
+      "mean": 11.493089954058329,
+      "ninetieth_interval": [
+        10.221232145477419,
+        12.764947762639238
+      ],
+      "ninety_fifth_interval": [
+        9.977684905536394,
+        13.008495002580263
+      ],
+      "ninety_ninth_interval": [
+        9.501414747429502,
+        13.484765160687155
+      ],
+      "p90": 15.396326303482056,
+      "p95": 17.86799665689468,
+      "p99": 19.8966841173172
+    },
+    "llm_latency_confidence_intervals": {
+      "n": 70,
+      "mean": 3.9020127194268364,
+      "ninetieth_interval": [
+        3.4742214846480257,
+        4.329803954205647
+      ],
+      "ninety_fifth_interval": [
+        3.392304014158466,
+        4.411721424695206
+      ],
+      "ninety_ninth_interval": [
+        3.23210984964555,
+        4.571915589208123
+      ],
+      "p90": 7.680546236038208,
+      "p95": 8.077794289588928,
+      "p99": 10.79225471019745
+    },
+    "throughput_estimate_confidence_interval": {
+      "n": 24,
+      "mean": 0.08661430829644909,
+      "ninetieth_interval": [
+        0.057530590438996776,
+        0.1156980261539014
+      ],
+      "ninety_fifth_interval": [
+        0.05196136787054846,
+        0.12126724872234972
+      ],
+      "ninety_ninth_interval": [
+        0.041070443736693975,
+        0.1321581728562042
+      ],
+      "p90": 0,
+      "p95": 0,
+      "p99": 0
+    }
+  },
+  "common_prefixes": null,
+  "token_uniqueness": null,
+  "workflow_runtimes": {
+    "p90": 15.396326303482056,
+    "p95": 17.86799665689468,
+    "p99": 19.8966841173172
+  },
+  "dynamo_metrics": null
+}

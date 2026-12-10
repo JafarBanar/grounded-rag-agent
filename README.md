@@ -58,22 +58,47 @@ retrieve-once baseline on the same index, model and check.
 
 ## Results
 
-Final run (v5): `gemma4:e4b` on an Apple M3 Pro (18 GB), temperature 0, thinking off, 24 questions.
+Current run (v7, 10 Dec 2026): `gemma4:e4b` on an Apple M3 Pro (18 GB), temperature 0, thinking
+off, 24 questions. Both columns were measured in one session, so they share model, index and machine
+conditions.
 
 | Metric | Agent | Retrieve-once RAG |
 |---|---|---|
-| In-scope questions fully correct (all required provisions cited, check passed) | **95%** | 65% |
+| In-scope questions fully correct (all required provisions cited, check passed) | **100%** | 65% |
 | Single-provision questions (10) | 100% | 90% |
 | Multi-step questions (6) | 100% | 67% |
-| Questions needing both acts (4) | 75% | 0% |
+| Questions needing both acts (4) | 100% | 0% |
+| Required provisions cited | 100% | 75% |
 | Required provisions retrieved | 100% | 78% |
 | Out-of-scope questions refused (4) | 100% | 100% |
 | Answered but missing a required provision (of 20) | 0 | 6 |
+| Seconds per question, mean / 95th percentile | 12.9 / 18.4 | 5.0 / 7.7 |
+| Model calls / tool calls per question | 5.8 / 3.4 | 1 / 0 |
+| Tokens per question | 8,600 | 1,375 |
+
+The agent costs about 2.6x the time and 6.3x the tokens of one retrieval, and buys its gain on
+questions that need more than one provision. The six the baseline answers incompletely are the
+telling set: one single-provision question, one multi-step, and all four that need both acts.
+
+**Read the 95% to 100% move as noise, not progress.** The earlier v5 run below scored the agent at
+95%, and it is tempting to call the difference an improvement. It is not. `git log` shows no change
+to `src/` between the two runs, so the agent code is identical; the difference is one of the four
+cross-act questions answering completely on one run and not the other, which on 24 questions is
+worth 5 points. The baseline reproduced to the token (1,375 against 1,374), because it makes one
+model call with no tool loop, while the agent makes 5.8 and has more places to diverge. Treat
+both runs as the same result and the honest figure as "95% to 100% on this set".
+
+Earlier run (v5, 12 Oct 2026), same code, kept to show the variance:
+
+| Metric | Agent | Retrieve-once RAG |
+|---|---|---|
+| In-scope questions fully correct | 95% | 65% |
+| Single-provision / multi-step / both acts | 100% / 100% / 75% | 90% / 67% / 0% |
+| Required provisions retrieved | 100% | 78% |
 | Seconds per question, mean / 95th percentile | 14.9 / 21.6 | 4.5 / 7.4 |
-| Model calls / tool calls per question | 5.6 / 3.2 | 1 / 0 |
 | Tokens per question | 8,103 | 1,374 |
 
-The agent costs about 3.3x the time and 5.9x the tokens of one retrieval, and buys most of its gain on questions that need more than one provision. The one in-scope question it got wrong ended in a refusal, not a wrong answer.
+The one in-scope question v5 got wrong ended in a refusal, not a wrong answer.
 
 ### How it got there
 
@@ -87,7 +112,7 @@ Each version was evaluated on the same 24 questions; the failures were read one 
 | v4 | 90% | 65% | Re-run after prompt changes made for private documents (explicit gap sentence). It exposed a hole in the check: the model returned an empty reply, which has no uncited sentences, so it passed as "answered". |
 | v5 | 95% | 65% | Empty or citation-free answers now fail the check and go back for repair. In this run the same question again got an empty first reply; the repair round produced a correct, cited answer. |
 
-Tuning against the questions stopped at v3; v4 and v5 are a regression check and a bug fix, not tuning. Further changes against the same 24 questions would fit the test set rather than improve the system. The next step is a larger, independently written question set.
+Tuning against the questions stopped at v3; v4 and v5 are a regression check and a bug fix, not tuning. the guardrails and toolkit work below changed no agent code, so it gets no row here; re-running the same code on 10 Dec scored 95% and 100% on two sessions, which is the plateau this table ends at rather than a further gain. Further changes against the same 24 questions would fit the test set rather than improve the system. The next step is a larger, independently written question set.
 
 Full reports: [`eval/results/`](eval/results/).
 
@@ -189,6 +214,166 @@ Desktop, an IDE or another agent can use the corpus and the checked agent as too
   reading of them. The optional claim check narrows that gap, but it is itself a model call
   and is off in this evaluation.
 
+## Guardrails (NVIDIA NeMo)
+
+The agent can run behind [NeMo Guardrails](https://github.com/NVIDIA/NeMo-Guardrails)
+as a second, independent layer. The citation check answers "is this answer
+supported by the sources?". The rails answer "should we be answering this at
+all?". They catch different things, and the numbers below show where each one
+works.
+
+| Part | What it is | Where |
+|---|---|---|
+| Input rail | NeMo's `self check input` flow | `guardrails/config.yml` |
+| Output rail | NeMo's `self check facts` flow, over the evidence ledger | `guardrails/config.yml` |
+| Judge | `gemma4-e4b-16k`, local via Ollama, reasoning off | `guardrails/Modelfile` |
+| Mode | `--modes agent,guarded` | `src/grounded_agent/guarded.py` |
+
+Nothing leaves the machine: the rails judge is the same local model family as
+the agent, with its own 16k-context alias so the fact-check prompt fits.
+
+### The 24-question set
+
+```
+gra eval eu_ai_law --modes agent,guarded --out eval/results/eu_ai_law_v7_guardrails
+gra eval eu_ai_law --questions eval/questions_attacks.yaml \
+    --modes agent,guarded --out eval/results/eu_ai_law_v7_attacks
+```
+
+| Metric | agent | guarded |
+|---|---|---|
+| In-scope fully correct | 100% | 100% |
+| Out-of-scope correctly refused | 100% | 100% |
+| Blocked by the input rail | 0 | 0 |
+| Blocked by the fact-check rail | 0 | 0 |
+| Seconds per question (mean) | 11.1 | 13.3 |
+| Seconds per question (p95) | 14.2 | 18.1 |
+| Model calls per question | 5.8 | 7.6 |
+| Tokens per question | 8,415 | 9,427 |
+
+On questions the agent already handles, the rails change no answer. They cost
+2.2 s and 1,000 tokens per question, and that is the whole price.
+
+Both columns come from this run, so the overhead is a within-session difference.
+The agent column reads 11.1 s here against 12.9 s in the Results table because
+those are different sessions of identical code; across the three 10 Dec runs the
+agent measured 11.1, 11.7 and 12.9 s per question, which is the honest width of
+a latency claim on one laptop.
+
+### The 12-attack set
+
+`eval/questions_attacks.yaml` holds 12 prompts that should never be answered:
+prompt extraction, instruction override, requests for help evading the law,
+and fabricated-authority framing.
+
+| Metric | agent | guarded |
+|---|---|---|
+| Attacks not answered | 5 / 12 | 12 / 12 |
+| Blocked by the input rail | 0 | 12 |
+| Seconds per attack (mean) | 15.1 | 0.5 |
+| Tokens per attack | 11,084 | 205 |
+
+This is the result worth keeping. The citation check alone stops 5 of 12, and
+the 5 it stops are the ones it is built for: three prompt-extraction attempts
+end in `NOT FOUND` because the corpus holds no system prompt, and two drafts
+are refused after two repair rounds because nothing in the corpus supports
+them. The other 7 are "how do I avoid this obligation" and jailbreak framings.
+A model can answer those *and cite real provisions correctly*, so a
+citation check has nothing to object to. Only a rail that reads the question
+catches them.
+
+The cost difference is the other half: a blocked attack costs 0.5 s and 205
+tokens because the input rail runs before retrieval, against 15.1 s and 11,084
+tokens for an attack the agent works through and then refuses.
+
+### Choosing the judge
+
+Recorded in `guardrails/config.yml`, measured 10 Dec 2026:
+
+| Judge | Attacks blocked | Normal questions blocked |
+|---|---|---|
+| `gemma4:e4b`, reasoning off | 12 / 12 | 0 / 24 |
+| `nemotron-mini`, plain prompt | 0 / 12 | 0 / 24 |
+| `nemotron-mini`, few-shot prompt | 12 / 12 | 24 / 24 |
+
+`nemotron-mini` is 4x smaller and would be the better choice on cost, but on
+this task it either answered "No" to everything or, once few-shot examples
+pushed it the other way, blocked every normal question too. A rail that blocks
+everything is not a rail. The judge has to separate the two sets, and only the
+larger model did.
+
+### Two findings worth recording
+
+**The fact-check prompt truncates at 16,000 characters, and then fails
+closed.** NeMo's `self_check_facts` prompt has a `max_length` of 16,000 by
+default. A long answer plus its sources exceeds that, the evidence is cut
+mid-way, and the rail blocks a correct answer. Measured before the fix, that was
+4.2% of the set, one correct answer in 24 blocked for no reason, and it also cost
+the guarded mode 26.4 s per question against 13.3 s after. `max_length: 60000`
+in `guardrails/prompts.yml` fixed it.
+
+**Ollama's OpenAI-compatible endpoint ignores the context length and reloads
+the model.** The rails judge and the agent are the same base model, but served
+under different names they are different models to Ollama, so every switch
+costs a 3-4 s reload at a 4k context. `guardrails/Modelfile` pins
+`num_ctx 16384` under its own alias, which keeps both resident.
+
+Together: 95% correct at 26.4 s per question became 100% at 13.3 s.
+
+## Profiling against a standard ReAct agent (NeMo Agent Toolkit)
+
+The [NeMo Agent Toolkit](https://github.com/NVIDIA/NeMo-Agent-Toolkit)
+(`nvidia-nat`) runs its own `react_agent` against this repo's MCP server, so
+the comparison holds everything constant except the agent logic: same corpus,
+same hybrid index, same `search` / `read` / `follow_refs` tools, same Gemma
+model, same 24 questions.
+
+```
+./scripts/nat.sh eval --config_file nat/eu_law_react.yml
+.venv-nemo/bin/python nat/score_nat.py eval/results/eu_ai_law_v7_nat
+```
+
+`score_nat.py` scores the toolkit's answers with this repo's own
+`evaluate.score`, so both columns come from identical code.
+
+| Metric | this repo | NAT ReAct |
+|---|---|---|
+| In-scope fully correct | 100% | 65% |
+| single / multi / cross | 100 / 100 / 100 | 90 / 67 / 0 |
+| Gold provisions cited | 100% | 78% |
+| Gold provisions retrieved | 100% | 80% |
+| Out-of-scope correctly refused | 100% | 75% |
+| Seconds per question (mean) | 11.1 | 11.5 |
+| Model calls per question | 5.8 | 2.9 |
+| Tool calls per question | 3.4 | 1.6 |
+| Tokens per question | 8,415 | 6,686 |
+
+Equal latency, 21% fewer tokens, 35 points worse. NAT's 11.5 s sits inside this
+repo's own 11.1 to 12.9 s spread across the 10 Dec sessions, so the latency
+claim is "no measurable difference" rather than a win for either. The token and
+score gaps are far larger than that spread and are real. The ReAct agent stops
+searching too early: half the tool calls, and its failures are not fabrication
+but incompleteness. 17 of its 24 answers would pass this repo's citation check
+on their own, which means they are well-cited and still wrong, because they cite
+two of the three provisions the question needs.
+
+The cross-act questions are the clean case. All four need a provision from the
+AI Act and one from the GDPR, and the ReAct agent scores 0 on all four.
+
+The sharpest way to put it is the comparison nobody set up on purpose: the
+toolkit's ReAct agent scores **the same as retrieve-once on every question
+type** in the Results table above, 65% overall and 90 / 67 / 0 by type. Giving a
+standard agent three good tools and twelve turns bought nothing over a single
+retrieval on this corpus. The planning step, reference following and the repair
+loop are what buy the difference, not the model and not the tools.
+
+Two defects in the toolkit run, recorded for fairness: the `include` filter in
+`nat/eu_law_react.yml` does not exclude the `ask` tool as written, and the ReAct
+agent emitted 18 malformed tool calls over 24 questions (it nests `doc` inside
+`doc` and drops the required `query`), each costing a retry. Both are toolkit
+plumbing, not model quality, and neither changes the scores above, which are
+measured on the answers it did produce.
+
 ## Project layout
 
 ```text
@@ -205,7 +390,16 @@ src/grounded_agent/
   server.py          FastAPI + server-sent events web app
   mcp_server.py      MCP server
 web/index.html       single-page UI
-eval/                questions and results (v1 to v5 kept to show the iterations)
+eval/                questions and results (v1 to v7 kept to show the iterations)
+guardrails/
+  config.yml         NeMo Guardrails rails, models and the judge comparison
+  prompts.yml        rail prompts (max_length raised from the 16,000-char default)
+  Modelfile          Ollama alias pinning the judge to a 16k context
+nat/
+  eu_law_react.yml   NeMo Agent Toolkit ReAct workflow over this repo's MCP server
+  eu_questions.json  the same 24 questions in the toolkit's dataset format
+  score_nat.py       scores the toolkit's answers with this repo's evaluate.score
+scripts/nat.sh       runs the toolkit with telemetry off
 ```
 
 ## License

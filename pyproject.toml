@@ -15,6 +15,7 @@ dependencies = ["numpy", "httpx", "pyyaml", "beautifulsoup4", "lxml", "pypdf", "
 
 [project.optional-dependencies]
 dev = ["pytest"]
+guardrails = ["nemoguardrails==0.25.0"]   # Python 3.11 to 3.13
 
 [project.scripts]
 gra = "grounded_agent.cli:main"

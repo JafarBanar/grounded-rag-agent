@@ -10,3 +10,13 @@ eval/results/*/runs_*.jsonl
 .DS_Store
 *.bak
 .claude/
+.venv-nemo/
+.venv-nat/
+
+# NeMo Agent Toolkit run artefacts (54 MB profiler trace, 42 MB checkpoint)
+eval/results/*/all_requests_profiler_traces.json
+eval/results/*/workflow_output_checkpoint.jsonl
+eval/results/*/standardized_data_all.csv
+
+# intermediate guardrails runs, kept locally only
+eval/results/eu_ai_law_v6_*/
