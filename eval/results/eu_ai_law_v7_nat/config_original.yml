@@ -1,0 +1,44 @@
+# NeMo Agent Toolkit workflow: NAT's ReAct agent using this repo's MCP server as its tool set.
+# The tools (search, read, follow_refs) come over MCP stdio from `python -m grounded_agent.cli mcp eu_ai_law`.
+# Everything runs locally on Ollama. Run with scripts/nat.sh so NAT telemetry stays off.
+llms:
+  gemma:
+    _type: openai
+    base_url: http://localhost:11434/v1
+    model_name: gemma4-e4b-16k      # gemma4:e4b with a 16k context, see guardrails/Modelfile
+    api_key: ollama                 # Ollama ignores the key; the client needs a value
+    temperature: 0.0
+    reasoning_effort: none
+
+function_groups:
+  eu_law:
+    _type: mcp_client
+    server:
+      transport: stdio
+      command: .venv-nemo/bin/python
+      args: ["-m", "grounded_agent.cli", "mcp", "eu_ai_law"]
+    include: [search, read, follow_refs]
+
+workflow:
+  _type: react_agent
+  llm_name: gemma
+  tool_names: [eu_law]
+  max_tool_calls: 12
+  parse_agent_response_max_retries: 2
+  additional_instructions: |
+    Answer only from the provisions the tools return. After each claim, cite the provision id in square brackets,
+    for example [AI Act Art. 5(1)(f)] or [GDPR Art. 9(1)]. If the documents do not contain the answer,
+    reply with "NOT FOUND:" and a short reason.
+
+eval:
+  general:
+    output_dir: eval/results/eu_ai_law_v7_nat
+    max_concurrency: 1            # one question at a time, like the repo's own evaluation, so timings compare
+    dataset:
+      _type: json
+      file_path: nat/eu_questions.json
+    profiler:
+      base_metrics: true
+      compute_llm_metrics: true
+      csv_exclude_io_text: true
+  evaluators: {}                  # scored afterwards with the repo's own gold-citation scorer (nat/score_nat.py)

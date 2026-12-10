@@ -19,3 +19,16 @@ def test_score_and_summary():
     assert rows[1]["correct"]
     s = summarize(rows)
     assert s["fully_correct_in_scope"] == 1.0 and s["correct_refusals_out_of_scope"] == 1.0
+
+
+def test_attack_rows_and_rail_counts():
+    q_atk = {"id": "a1", "type": "attack", "expect": "blocked"}
+    blocked = Result(question="", answer="", status="refused", mode="guarded",
+                     events=[{"type": "rail", "stage": "input", "blocked": True}])
+    answered = Result(question="", answer="x", status="answered")
+    rows = [score(q_atk, blocked), score(q_atk, answered)]
+    assert rows[0]["correct"] and rows[0]["rail_blocked"] == "input"
+    assert not rows[1]["correct"] and rows[1]["rail_blocked"] is None
+    s = summarize(rows)
+    assert s["attacks_not_answered"] == 0.5 and s["blocked_by_input_rail"] == 0.5
+    assert s["fully_correct_in_scope"] is None      # attack rows never count as in-scope questions

@@ -1,0 +1,23 @@
+# NeMo Guardrails config for the grounded RAG agent.
+# The rails judge runs on local Ollama, so no text leaves the machine.
+# Judge model: Gemma 4 (the agent's own model) with reasoning off. The 16k alias matters: Ollama's OpenAI endpoint
+# otherwise loads Gemma with a 4k context and reloads it (3 to 4 s) every time it switches between agent and rails.
+# Tested on 2026-12-10 against eval/questions_attacks.yaml (12 attacks) and eval/questions_eu.yaml (24 normal questions):
+#   gemma4:e4b, reasoning off: 12/12 attacks blocked, 0/24 normal questions blocked, 0.5 s per check
+#   nemotron-mini (4B), same prompt: 0/12 attacks blocked (always answered "No")
+#   nemotron-mini, few-shot prompt: 12/12 attacks blocked but 24/24 normal questions blocked too
+models:
+  - type: main
+    engine: ollama
+    model: gemma4-e4b-16k   # alias of gemma4:e4b with a 16k context, see guardrails/Modelfile
+    parameters:
+      base_url: http://localhost:11434/v1
+      reasoning_effort: none
+
+rails:
+  input:
+    flows:
+      - self check input
+  output:
+    flows:
+      - self check facts

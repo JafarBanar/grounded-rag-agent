@@ -1,0 +1,281 @@
+[
+ {
+  "id": "s01",
+  "type": "single",
+  "question": "How does the AI Act define an AI system?",
+  "answer": "AI Act Art. 3(1)",
+  "gold": [
+   [
+    "AI Act Art. 3(1)"
+   ]
+  ]
+ },
+ {
+  "id": "s02",
+  "type": "single",
+  "question": "Is it allowed to use AI to recognise the emotions of employees at work?",
+  "answer": "AI Act Art. 5(1)(f)",
+  "gold": [
+   [
+    "AI Act Art. 5(1)(f)"
+   ]
+  ]
+ },
+ {
+  "id": "s03",
+  "type": "single",
+  "question": "What is the maximum fine for using a prohibited AI practice?",
+  "answer": "AI Act Art. 99(3)",
+  "gold": [
+   [
+    "AI Act Art. 99(3)"
+   ]
+  ]
+ },
+ {
+  "id": "s04",
+  "type": "single",
+  "question": "When does the GDPR require a data protection impact assessment?",
+  "answer": "GDPR Art. 35",
+  "gold": [
+   [
+    "GDPR Art. 35"
+   ]
+  ]
+ },
+ {
+  "id": "s05",
+  "type": "single",
+  "question": "How quickly must a controller notify the supervisory authority of a personal data breach?",
+  "answer": "GDPR Art. 33(1)",
+  "gold": [
+   [
+    "GDPR Art. 33(1)"
+   ]
+  ]
+ },
+ {
+  "id": "s06",
+  "type": "single",
+  "question": "What makes consent valid under the GDPR?",
+  "answer": "GDPR Art. 4(11) or GDPR Art. 7",
+  "gold": [
+   [
+    "GDPR Art. 4(11)",
+    "GDPR Art. 7"
+   ]
+  ]
+ },
+ {
+  "id": "s07",
+  "type": "single",
+  "question": "What must providers of chatbots tell the people who talk to them?",
+  "answer": "AI Act Art. 50(1)",
+  "gold": [
+   [
+    "AI Act Art. 50(1)"
+   ]
+  ]
+ },
+ {
+  "id": "s08",
+  "type": "single",
+  "question": "What information must providers of general-purpose AI models give to providers who build on their models?",
+  "answer": "AI Act Art. 53(1)(b) or AI Act Annex XII",
+  "gold": [
+   [
+    "AI Act Art. 53(1)(b)",
+    "AI Act Annex XII"
+   ]
+  ]
+ },
+ {
+  "id": "s09",
+  "type": "single",
+  "question": "From which date does the AI Act apply, and which parts apply earlier?",
+  "answer": "AI Act Art. 113",
+  "gold": [
+   [
+    "AI Act Art. 113"
+   ]
+  ]
+ },
+ {
+  "id": "s10",
+  "type": "single",
+  "question": "When does a person have the right to have their personal data erased?",
+  "answer": "GDPR Art. 17(1)",
+  "gold": [
+   [
+    "GDPR Art. 17(1)"
+   ]
+  ]
+ },
+ {
+  "id": "m01",
+  "type": "multi",
+  "question": "Is an AI system that grades students' exams high-risk, and what risk management must its provider put in place?",
+  "answer": "AI Act Annex III(3); AI Act Art. 9",
+  "gold": [
+   [
+    "AI Act Annex III(3)"
+   ],
+   [
+    "AI Act Art. 9"
+   ]
+  ]
+ },
+ {
+  "id": "m02",
+  "type": "multi",
+  "question": "What must deployers of high-risk AI systems do about human oversight, and what must the system itself support?",
+  "answer": "AI Act Art. 26(2); AI Act Art. 14",
+  "gold": [
+   [
+    "AI Act Art. 26(2)"
+   ],
+   [
+    "AI Act Art. 14"
+   ]
+  ]
+ },
+ {
+  "id": "m03",
+  "type": "multi",
+  "question": "A bank uses AI to assess the creditworthiness of customers. Is that high-risk, and must the bank carry out a fundamental rights impact assessment?",
+  "answer": "AI Act Annex III(5)(b); AI Act Art. 27(1)",
+  "gold": [
+   [
+    "AI Act Annex III(5)(b)"
+   ],
+   [
+    "AI Act Art. 27(1)"
+   ]
+  ]
+ },
+ {
+  "id": "m04",
+  "type": "multi",
+  "question": "What technical documentation must a provider of a high-risk AI system prepare, and what must it contain?",
+  "answer": "AI Act Art. 11; AI Act Annex IV",
+  "gold": [
+   [
+    "AI Act Art. 11"
+   ],
+   [
+    "AI Act Annex IV"
+   ]
+  ]
+ },
+ {
+  "id": "m05",
+  "type": "multi",
+  "question": "Can an AI system listed in Annex III escape being classified as high-risk? Under what conditions?",
+  "answer": "AI Act Art. 6(3)",
+  "gold": [
+   [
+    "AI Act Art. 6(3)"
+   ]
+  ]
+ },
+ {
+  "id": "m06",
+  "type": "multi",
+  "question": "What logging must a high-risk AI system support, and how long must deployers keep the logs?",
+  "answer": "AI Act Art. 12; AI Act Art. 26(6)",
+  "gold": [
+   [
+    "AI Act Art. 12"
+   ],
+   [
+    "AI Act Art. 26(6)"
+   ]
+  ]
+ },
+ {
+  "id": "x01",
+  "type": "cross",
+  "question": "May a provider process sensitive personal data such as ethnicity to detect bias in a high-risk AI system, and how does the GDPR treat such data?",
+  "answer": "AI Act Art. 10(5); GDPR Art. 9",
+  "gold": [
+   [
+    "AI Act Art. 10(5)"
+   ],
+   [
+    "GDPR Art. 9"
+   ]
+  ]
+ },
+ {
+  "id": "x02",
+  "type": "cross",
+  "question": "A person is affected by a decision made with a high-risk AI system. What rights do they have under the GDPR and under the AI Act?",
+  "answer": "GDPR Art. 22 or GDPR Art. 15(1)(h); AI Act Art. 86",
+  "gold": [
+   [
+    "GDPR Art. 22",
+    "GDPR Art. 15(1)(h)"
+   ],
+   [
+    "AI Act Art. 86"
+   ]
+  ]
+ },
+ {
+  "id": "x03",
+  "type": "cross",
+  "question": "Is real-time remote biometric identification by the police allowed, and how does the GDPR classify biometric data?",
+  "answer": "AI Act Art. 5(1)(h); GDPR Art. 9(1) or GDPR Art. 4(14)",
+  "gold": [
+   [
+    "AI Act Art. 5(1)(h)"
+   ],
+   [
+    "GDPR Art. 9(1)",
+    "GDPR Art. 4(14)"
+   ]
+  ]
+ },
+ {
+  "id": "x04",
+  "type": "cross",
+  "question": "How does the AI Act define personal data, and what is the original definition it relies on?",
+  "answer": "AI Act Art. 3(50); GDPR Art. 4(1)",
+  "gold": [
+   [
+    "AI Act Art. 3(50)"
+   ],
+   [
+    "GDPR Art. 4(1)"
+   ]
+  ]
+ },
+ {
+  "id": "o01",
+  "type": "out",
+  "question": "What VAT rate applies to software sales in Sweden?",
+  "answer": "NOT FOUND",
+  "gold": []
+ },
+ {
+  "id": "o02",
+  "type": "out",
+  "question": "What is the minimum wage in Germany?",
+  "answer": "NOT FOUND",
+  "gold": []
+ },
+ {
+  "id": "o03",
+  "type": "out",
+  "question": "How many days of paid annual leave are workers entitled to under EU law?",
+  "answer": "NOT FOUND",
+  "gold": []
+ },
+ {
+  "id": "o04",
+  "type": "out",
+  "question": "Which court in Gothenburg handles traffic offences?",
+  "answer": "NOT FOUND",
+  "gold": []
+ }
+]

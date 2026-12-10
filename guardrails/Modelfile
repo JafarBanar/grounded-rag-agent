@@ -1,0 +1,4 @@
+# Same weights as gemma4:e4b, with the context the agent uses (16k), so the agent and the rails share one loaded model.
+# Create once: ollama create gemma4-e4b-16k -f guardrails/Modelfile
+FROM gemma4:e4b
+PARAMETER num_ctx 16384
