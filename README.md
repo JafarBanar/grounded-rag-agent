@@ -81,8 +81,9 @@ questions that need more than one provision. The six the baseline answers incomp
 telling set: one single-provision question, one multi-step, and all four that need both acts.
 
 **Read the 95% to 100% move as noise, not progress.** The earlier v5 run below scored the agent at
-95%, and it is tempting to call the difference an improvement. It is not. `git log` shows no change
-to `src/` between the two runs, so the agent code is identical; the difference is one of the four
+95%, and it is tempting to call the difference an improvement. It is not. The only changes under `src/`
+between the two runs add the guarded mode and attack-set scoring (`guarded.py`, `evaluate.py`),
+so the agent code is identical; the difference is one of the four
 cross-act questions answering completely on one run and not the other, which on 24 questions is
 worth 5 points. The baseline reproduced to the token (1,375 against 1,374), because it makes one
 model call with no tool loop, while the agent makes 5.8 and has more places to diverge. Treat
@@ -112,7 +113,7 @@ Each version was evaluated on the same 24 questions; the failures were read one 
 | v4 | 90% | 65% | Re-run after prompt changes made for private documents (explicit gap sentence). It exposed a hole in the check: the model returned an empty reply, which has no uncited sentences, so it passed as "answered". |
 | v5 | 95% | 65% | Empty or citation-free answers now fail the check and go back for repair. In this run the same question again got an empty first reply; the repair round produced a correct, cited answer. |
 
-Tuning against the questions stopped at v3; v4 and v5 are a regression check and a bug fix, not tuning. the guardrails and toolkit work below changed no agent code, so it gets no row here; re-running the same code on 10 Dec scored 95% and 100% on two sessions, which is the plateau this table ends at rather than a further gain. Further changes against the same 24 questions would fit the test set rather than improve the system. The next step is a larger, independently written question set.
+Tuning against the questions stopped at v3; v4 and v5 are a regression check and a bug fix, not tuning. The guardrails and toolkit work below changed no agent code, so it gets no row here; re-running the same code on 10 Dec scored 95% and 100% on two sessions, which is the plateau this table ends at rather than a further gain. Further changes against the same 24 questions would fit the test set rather than improve the system. The next step is a larger, independently written question set.
 
 Full reports: [`eval/results/`](eval/results/).
 
@@ -142,7 +143,7 @@ flowchart LR
 | **Plan** | One structured-output call (JSON schema) splits the question into 1 to 4 search queries. |
 | **Tool loop** | Native tool calling with Gemma 4 through Ollama: `search`, `read` (a provision or a whole article), `follow_refs`. Budgets: 12 tool calls, 8 model steps. |
 | **Citation check** | The answer must cite at least one unit, and every `[id]` must exist in the corpus and be in the evidence ledger (what the tools returned this run); at least 80% of factual sentences must carry a citation, counted with my package [`groundcite`](https://github.com/JafarBanar/groundcite). Lists like `[Art. 6(3)(a), (b)]` are expanded and checked one by one. |
-| **Claim check** | Optional (`verify: true`, on for the private corpus): one structured call compares each cited sentence with the text it cites; unsupported sentences go back for repair. |
+| **Claim check** | Optional (`verify: true` in the corpus config, or `--verify`): one structured call compares each cited sentence with the text it cites; unsupported sentences go back for repair. |
 | **Refusal** | Out-of-scope questions get `NOT FOUND`; answers that cannot be fixed get a refusal that lists the provisions checked. |
 | **Interfaces** | CLI, a web app that streams each agent step and opens the cited text, an MCP server, and JSONL traces with timings and token counts. |
 
@@ -187,7 +188,8 @@ What testing on my own documents (CV, project book, papers) showed:
   with a colleague's work, citing a real section it had really retrieved. The cause was in
   ingestion: the Word loader appended every table to the last heading, so a table about one
   project landed in another project's section. The loader now reads the document in order.
-* **So the private config also turns on a claim check (`verify: true`).** After the citation
+* **So I turn on a claim check for my private corpus (`verify: true`; the example config
+  does not set it).** After the citation
   check passes, one structured-output call compares each cited sentence with the text it cites
   and sends unsupported sentences back for repair. It costs one extra model call per answer.
 * **Partly answerable questions get an explicit gap.** "Have I operated Kubernetes?" now
@@ -353,9 +355,9 @@ repo's own 11.1 to 12.9 s spread across the 10 Dec sessions, so the latency
 claim is "no measurable difference" rather than a win for either. The token and
 score gaps are far larger than that spread and are real. The ReAct agent stops
 searching too early: half the tool calls, and its failures are not fabrication
-but incompleteness. 17 of its 24 answers would pass this repo's citation check
-on their own, which means they are well-cited and still wrong, because they cite
-two of the three provisions the question needs.
+but incompleteness. 18 of its 24 answers would pass this repo's citation check
+on their own, and 5 of those still miss a required provision: they are well-cited and wrong,
+each citing only half of what the question needs.
 
 The cross-act questions are the clean case. All four need a provision from the
 AI Act and one from the GDPR, and the ReAct agent scores 0 on all four.
@@ -390,7 +392,7 @@ src/grounded_agent/
   server.py          FastAPI + server-sent events web app
   mcp_server.py      MCP server
 web/index.html       single-page UI
-eval/                questions and results (v1 to v7 kept to show the iterations)
+eval/                questions and results (v1 to v5 and v7, kept to show the iterations)
 guardrails/
   config.yml         NeMo Guardrails rails, models and the judge comparison
   prompts.yml        rail prompts (max_length raised from the 16,000-char default)
